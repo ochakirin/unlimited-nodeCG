@@ -41,7 +41,7 @@ module.exports = function (nodecg) {
 };
 
 // extension/index.js 内に追記
-const GAS_URL = 'ここにGASのウェブアプリURLを貼り付け';
+const GAS_URL = 'https://script.google.com/macros/s/AKfycbxch0-Zu6IYcLvWnD6DYS5XzFRF-bVgdEa7d4FYI-b1i862QDHycgBCARHTldbHC9pl/exec';
 const POLL_INTERVAL_MS = 3000; // 3秒おきに取得
 const TEAM_LABELS = ['Aチーム', 'Bチーム', 'Cチーム', 'Dチーム'];
 
