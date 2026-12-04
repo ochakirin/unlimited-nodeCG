@@ -39,3 +39,104 @@ module.exports = function (nodecg) {
     stopwatch.value = { state: 'stopped', startTime: 0, offset: 0, formatted: '00:00:00' };
   });
 };
+
+// extension/index.js 内に追記
+const GAS_URL = 'ここにGASのウェブアプリURLを貼り付け';
+const POLL_INTERVAL_MS = 3000; // 3秒おきに取得
+const TEAM_LABELS = ['Aチーム', 'Bチーム', 'Cチーム', 'Dチーム'];
+
+const advantageRep = nodecg.Replicant('advantageData', {
+  defaultValue: {
+    percentages: [25.0, 25.0, 25.0, 25.0],
+    deltas: [0, 0, 0, 0],
+    scores: [0, 0, 0, 0],
+    ticker: {
+      teamIndex: -1,
+      teamName: 'SYSTEM',
+      reason: '戦況データを監視中...',
+      deltaText: '',
+      isPositive: true,
+      timestamp: 0
+    }
+  }
+});
+
+let prevPercentages = null;
+let prevItemMap = null; // key: `${row}_${teamIdx}` -> boolean
+
+async function pollAdvantageSheet() {
+  if (!GAS_URL || GAS_URL.includes('ここにGAS')) return;
+
+  try {
+    const res = await fetch(GAS_URL);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    const currPct = data.percentages;
+    const currItemMap = new Map();
+    for (const item of data.items) {
+      item.checks.forEach((checked, tIdx) => {
+        currItemMap.set(`${item.row}_${tIdx}`, {
+          checked,
+          title: item.title,
+          weight: item.weight
+        });
+      });
+    }
+
+    // 初回取得時はベースライン保存のみ（ティッカー誤発火防止）
+    if (!prevPercentages || !prevItemMap) {
+      prevPercentages = [...currPct];
+      prevItemMap = currItemMap;
+      advantageRep.value = {
+        ...advantageRep.value,
+        percentages: currPct,
+        scores: data.scores
+      };
+      return;
+    }
+
+    // 優勢度の変化チェック
+    const rawDeltas = currPct.map((p, i) => Number((p - prevPercentages[i]).toFixed(1)));
+    const hasPctChange = rawDeltas.some(d => d !== 0);
+
+    // 新しくONになった（またはOFFになった）チェック項目を検出
+    let detectedEvent = null;
+    for (const [key, curr] of currItemMap.entries()) {
+      const prev = prevItemMap.get(key);
+      const wasChecked = prev ? prev.checked : false;
+
+      if (!wasChecked && curr.checked) {
+        const tIdx = Number(key.split('_')[1]);
+        const d = rawDeltas[tIdx];
+        detectedEvent = {
+          teamIndex: tIdx,
+          teamName: TEAM_LABELS[tIdx],
+          reason: curr.title,
+          deltaText: d > 0 ? `+${d.toFixed(1)}%` : (d < 0 ? `${d.toFixed(1)}%` : ''),
+          isPositive: curr.weight >= 0,
+          timestamp: Date.now()
+        };
+        break; // 複数同時変更時は先頭を採用
+      }
+    }
+
+    // 変化があった場合のみ Replicant を更新
+    if (hasPctChange || detectedEvent) {
+      advantageRep.value = {
+        percentages: currPct,
+        deltas: hasPctChange ? rawDeltas : advantageRep.value.deltas,
+        scores: data.scores,
+        ticker: detectedEvent || advantageRep.value.ticker
+      };
+    }
+
+    prevPercentages = [...currPct];
+    prevItemMap = currItemMap;
+  } catch (err) {
+    nodecg.log.error('[AdvantagePoll] 取得エラー:', err.message);
+  }
+}
+
+setInterval(pollAdvantageSheet, POLL_INTERVAL_MS);
+pollAdvantageSheet();
