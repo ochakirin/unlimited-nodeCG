@@ -5,7 +5,7 @@
   <style>
     body {
       margin: 0; padding: 0; width: 1920px; height: 1080px;
-      background: transparent; font-family: 'Meiryo', sans-serif;
+      background: transparent; font-family: 'Meiryo', 'Hiragino Kaku Gothic ProN', sans-serif;
       overflow: hidden; position: relative;
     }
 
@@ -15,11 +15,11 @@
       z-index: -1;
     }
 
+    /* --- 4画面プレイヤーエリア（既存維持） --- */
     .player-box {
       position: absolute; width: 680px; height: 540px;
       display: flex; flex-direction: column;
     }
-
     #p1 { top: 0; left: 0; }
     #p2 { top: 0; left: 680px; }
     #p3 { top: 540px; left: 0; }
@@ -36,16 +36,16 @@
 
     .runner-name, .point-box {
       color: #fff;
-      text-shadow: 
-        2px  0px 0 #000, -2px  0px 0 #000, 
-        0px  2px 0 #000,  0px -2px 0 #000, 
-        2px  2px 0 #000, -2px -2px 0 #000, 
-        2px -2px 0 #000, -2px  2px 0 #000, 
+      text-shadow:
+        2px  0px 0 #000, -2px  0px 0 #000,
+        0px  2px 0 #000,  0px -2px 0 #000,
+        2px  2px 0 #000, -2px -2px 0 #000,
+        2px -2px 0 #000, -2px  2px 0 #000,
         3px  3px 6px rgba(0,0,0,1);
       display: flex; align-items: center;
     }
     .point-box { color: #ffcc00; }
-    
+
     .team-badge {
       display: inline-block; padding: 2px 10px; margin-right: 12px;
       border-radius: 6px; font-size: 16px;
@@ -62,39 +62,300 @@
       box-sizing: border-box; border: 2px solid rgba(255, 255, 255, 0.3);
     }
 
-    /* --- 右側の広大な空きスペース --- */
+    /* =======================================================
+       右側の情報エリア（560px × 1080px）
+       ======================================================= */
     .right-area {
       position: absolute; top: 0; left: 1360px;
       width: 560px; height: 1080px;
-      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      padding: 16px 16px 18px 16px;
+      box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+      background: linear-gradient(180deg, rgba(10,14,28,0.85) 0%, rgba(16,22,42,0.92) 100%);
+      border-left: 2px solid rgba(255, 215, 100, 0.35);
     }
 
-    /* --- 新規追加：画像表示エリア --- */
-/* --- 新規追加：画像表示エリア --- */
-    .image-container {
-      width: 540px;  /* 500px → 540px (右エリア560pxの限界ギリギリまで拡大) */
-      height: 650px; /* 400px → 650px (縦の空間も大きく広げ、縦長の画像も巨大化) */
-      margin-bottom: 30px; /* タイマーとの隙間を少し詰める */
-      display: flex;
-      justify-content: center;
-      align-items: center;
+    /* --- タイトルヘッダー --- */
+    .panel-header {
+      width: 100%; height: 42px;
+      background: linear-gradient(90deg, rgba(212,175,55,0.15) 0%, rgba(255,215,100,0.3) 50%, rgba(212,175,55,0.15) 100%);
+      border-top: 2px solid #d4af37;
+      border-bottom: 2px solid #d4af37;
+      display: flex; justify-content: center; align-items: center;
+      color: #fff6d6; font-size: 20px; font-weight: 900; letter-spacing: 4px;
+      text-shadow: 0 0 10px rgba(255, 204, 0, 0.7), 2px 2px 2px #000;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    }
+
+    /* --- メイン：左に縦型スタックバー、右にチームカード＆画像オーバーレイ --- */
+    .advantage-main {
+      width: 100%; height: 745px;
+      display: flex; gap: 16px;
+      position: relative;
+    }
+
+    /* === 豪華な縦型4色スタックバー === */
+    .stack-bar-frame {
+      width: 118px; height: 100%;
+      padding: 5px; box-sizing: border-box;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #f7e199 0%, #b8860b 35%, #5c4004 65%, #e5c158 100%);
+      box-shadow:
+        0 0 22px rgba(212, 175, 55, 0.35),
+        inset 0 0 6px rgba(0, 0, 0, 0.9);
+      flex-shrink: 0;
+    }
+
+    .stack-bar-inner {
+      width: 100%; height: 100%;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0d0d14;
+      display: flex; flex-direction: column;
+      position: relative;
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.95);
+    }
+
+    /* バー全体を走る立体ハイライト＆光沢アニメーション */
+    .stack-bar-inner::before {
+      content: '';
+      position: absolute; top: 0; left: 0; width: 45%; height: 100%;
+      background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0.05) 60%, transparent 100%);
+      pointer-events: none; z-index: 3;
+    }
+    .stack-bar-inner::after {
+      content: '';
+      position: absolute; top: -120%; left: 0; width: 100%; height: 45%;
+      background: linear-gradient(180deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%);
+      animation: barShimmer 5s ease-in-out infinite;
+      pointer-events: none; z-index: 4;
+    }
+    @keyframes barShimmer {
+      0% { top: -60%; }
+      50%, 100% { top: 130%; }
+    }
+
+    .bar-seg {
+      width: 100%;
+      position: relative;
+      display: flex; flex-direction: column; justify-content: center; align-items: center;
+      overflow: hidden;
+      transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      box-sizing: border-box;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.75);
+    }
+    .bar-seg:last-child { border-bottom: none; }
+
+    .seg-a { background: linear-gradient(135deg, #ff5e6c 0%, #d9363e 55%, #8f141b 100%); }
+    .seg-b { background: linear-gradient(135deg, #4cb8ff 0%, #2471c8 55%, #103773 100%); }
+    .seg-c { background: linear-gradient(135deg, #5ce67a 0%, #2ca84b 55%, #115923 100%); }
+    .seg-d { background: linear-gradient(135deg, #ffe066 0%, #e09a14 55%, #8f5700 100%); }
+
+    .seg-label {
+      font-size: 13px; font-weight: 900; color: rgba(255,255,255,0.92);
+      letter-spacing: 1px;
+      text-shadow: 1px 1px 2px #000, -1px -1px 2px #000;
+      z-index: 5; line-height: 1;
+    }
+    .seg-pct {
+      font-size: 24px; font-weight: 900; color: #fff;
+      font-family: 'Arial Black', 'Meiryo', sans-serif;
+      text-shadow:
+        2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
+        0 0 10px rgba(0,0,0,0.9);
+      z-index: 5; line-height: 1.1;
+    }
+    .seg-pct span { font-size: 14px; margin-left: 1px; }
+
+    /* 高さが狭いセグメントは文字を自動でコンパクト化・非表示 */
+    .bar-seg.compact .seg-label { display: none; }
+    .bar-seg.compact .seg-pct { font-size: 17px; }
+    .bar-seg.tiny .seg-label,
+    .bar-seg.tiny .seg-pct { opacity: 0; }
+
+    /* === 右側：4チーム詳細カード === */
+    .cards-column {
+      flex: 1; height: 100%;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative;
+    }
+
+    .team-card {
+      height: 174px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(25, 32, 54, 0.92) 0%, rgba(12, 16, 30, 0.96) 100%);
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      border-left-width: 9px;
+      padding: 12px 16px;
+      box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: space-between;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+      transition: transform 0.35s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-a { border-left-color: #e64545; }
+    .card-b { border-left-color: #3498db; }
+    .card-c { border-left-color: #3ec45d; }
+    .card-d { border-left-color: #f3b229; }
+
+    /* 1位チームのゴールド強調 */
+    .team-card.is-leader {
+      border-color: #ffd700;
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), 0 6px 16px rgba(0,0,0,0.7);
+      background: linear-gradient(135deg, rgba(58, 48, 20, 0.85) 0%, rgba(18, 22, 38, 0.96) 100%);
+    }
+
+    .card-top {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .card-team-title {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 20px; font-weight: 900; color: #fff;
+      text-shadow: 2px 2px 3px #000;
+    }
+    .leader-crown {
+      display: none;
+      background: linear-gradient(180deg, #fff1a8 0%, #d4af37 100%);
+      color: #2b1d00; font-size: 13px; font-weight: 900;
+      padding: 2px 8px; border-radius: 99px;
+      box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
+      text-shadow: none;
+    }
+    .team-card.is-leader .leader-crown { display: inline-block; }
+
+    .card-runner-sub {
+      font-size: 14px; color: #cbd5e1; font-weight: bold;
+      max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    }
+
+    .card-middle {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-top: 2px;
+    }
+    .card-pct {
+      font-size: 46px; font-weight: 900; line-height: 1;
+      font-family: 'Arial Black', 'Meiryo', sans-serif;
+      color: #ffffff;
+      text-shadow:
+        2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
+        0 0 12px rgba(255,255,255,0.25);
+    }
+    .card-pct .unit { font-size: 24px; margin-left: 2px; color: #e2e8f0; }
+
+    /* 直近の増減バッジ */
+    .card-delta {
+      font-size: 21px; font-weight: 900;
+      padding: 4px 10px; border-radius: 8px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      text-shadow: 1px 1px 2px #000;
+      min-width: 105px; text-align: center;
+    }
+    .delta-up {
+      color: #5dff8a;
+      border-color: rgba(93, 255, 138, 0.55);
+      box-shadow: 0 0 10px rgba(93, 255, 138, 0.25);
+    }
+    .delta-down {
+      color: #ff6b78;
+      border-color: rgba(255, 107, 120, 0.55);
+      box-shadow: 0 0 10px rgba(255, 107, 120, 0.25);
+    }
+    .delta-flat {
+      color: #94a3b8;
+    }
+
+    @keyframes deltaPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.18); }
+      100% { transform: scale(1); }
+    }
+    .pop-anim { animation: deltaPop 0.45s ease-out; }
+
+    /* カード下部のミニ進捗バー */
+    .card-mini-track {
+      width: 100%; height: 7px; border-radius: 99px;
+      background: rgba(255,255,255,0.12); overflow: hidden;
+    }
+    .card-mini-fill {
+      height: 100%; border-radius: 99px;
+      transition: width 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fill-a { background: linear-gradient(90deg, #b81d24, #ff5e6c); }
+    .fill-b { background: linear-gradient(90deg, #164f9c, #4cb8ff); }
+    .fill-c { background: linear-gradient(90deg, #167330, #5ce67a); }
+    .fill-d { background: linear-gradient(90deg, #b36b00, #ffe066); }
+
+    /* --- 既存画像表示（画像選択時はカード領域にオーバーレイ） --- */
+    .image-overlay {
+      position: absolute; inset: 0;
+      background: rgba(12, 16, 30, 0.92);
+      border-radius: 12px;
+      display: none; justify-content: center; align-items: center;
+      padding: 10px; box-sizing: border-box;
+      z-index: 20;
     }
     #display-image {
-      max-width: 100%;
-      max-height: 100%;
-      object-fit: contain; /* アスペクト比を維持して常にボックス内に収める */
-      display: none; /* 初期状態（画像未選択時）は非表示 */
-      filter: drop-shadow(0px 0px 10px rgba(0,0,0,0.7)); /* 透過画像等に影を付ける装飾 */
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0px 0px 10px rgba(0,0,0,0.8));
     }
 
+    /* === 変動理由ニュースティッカー === */
+    .ticker-box {
+      width: 100%; height: 68px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(22,30,54,0.92) 100%);
+      border: 2px solid rgba(255, 215, 100, 0.5);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.65);
+      padding: 0 14px; box-sizing: border-box;
+      display: flex; align-items: center; gap: 12px;
+      overflow: hidden;
+    }
+
+    .ticker-tag {
+      padding: 4px 10px; border-radius: 6px;
+      font-size: 14px; font-weight: 900; color: #fff;
+      background: #475569; white-space: nowrap; flex-shrink: 0;
+      border: 1px solid rgba(255,255,255,0.6);
+      text-shadow: 1px 1px 2px #000;
+    }
+    .ticker-tag.t-0 { background: #d9363e; }
+    .ticker-tag.t-1 { background: #2471c8; }
+    .ticker-tag.t-2 { background: #2ca84b; }
+    .ticker-tag.t-3 { background: #d48806; }
+
+    .ticker-body {
+      flex: 1; min-width: 0;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .ticker-reason {
+      font-size: 17px; font-weight: 900; color: #fff;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      text-shadow: 1px 1px 2px #000;
+    }
+    .ticker-sub {
+      font-size: 13px; font-weight: bold; color: #ffd15c;
+    }
+
+    @keyframes tickerSlideIn {
+      0% { opacity: 0; transform: translateY(14px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .ticker-animate { animation: tickerSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    /* --- タイマー（既存デザイン踏襲） --- */
     .timer-center {
-      background: rgba(0, 0, 0, 0.9); padding: 10px 40px;
-      border: 3px solid #fff; border-radius: 8px;
-      font-size: 64px; font-family: monospace; font-weight: bold;
-      color: white; 
-      text-shadow: 
-        2px 2px 0 #000, -2px -2px 0 #000, 
-        2px -2px 0 #000, -2px 2px 0 #000, 
+      width: 100%; height: 96px;
+      background: rgba(0, 0, 0, 0.9);
+      border: 3px solid #fff; border-radius: 10px;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 62px; font-family: monospace; font-weight: bold;
+      color: white; box-sizing: border-box;
+      text-shadow:
+        2px 2px 0 #000, -2px -2px 0 #000,
+        2px -2px 0 #000, -2px 2px 0 #000,
         5px 5px 10px rgba(0,0,0,0.9);
       box-shadow: 0 0 20px rgba(0,0,0,0.8);
     }
@@ -103,14 +364,104 @@
 <body>
   <div class="layout-bg"></div>
 
-  <!-- 右側の情報エリア（画像 ＋ タイマー） -->
+  <!-- 右側の情報エリア -->
   <div class="right-area">
-    <div class="image-container">
-      <img id="display-image" src="" alt="表示画像">
+    <div class="panel-header">戦況・優勢度モニター</div>
+
+    <div class="advantage-main">
+      <!-- 豪華な縦型4色スタックバー -->
+      <div class="stack-bar-frame">
+        <div class="stack-bar-inner">
+          <div class="bar-seg seg-a" id="seg-0" style="height: 25%;">
+            <div class="seg-label">A</div>
+            <div class="seg-pct" id="seg-pct-0">25.0<span>%</span></div>
+          </div>
+          <div class="bar-seg seg-b" id="seg-1" style="height: 25%;">
+            <div class="seg-label">B</div>
+            <div class="seg-pct" id="seg-pct-1">25.0<span>%</span></div>
+          </div>
+          <div class="bar-seg seg-c" id="seg-2" style="height: 25%;">
+            <div class="seg-label">C</div>
+            <div class="seg-pct" id="seg-pct-2">25.0<span>%</span></div>
+          </div>
+          <div class="bar-seg seg-d" id="seg-3" style="height: 25%;">
+            <div class="seg-label">D</div>
+            <div class="seg-pct" id="seg-pct-3">25.0<span>%</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右側：各チーム数値・増減カード（画像表示時はオーバーレイ） -->
+      <div class="cards-column">
+        <div class="team-card card-a" id="card-0">
+          <div class="card-top">
+            <div class="card-team-title">Aチーム <span class="leader-crown">1st</span></div>
+            <div class="card-runner-sub" id="card-runner-0"></div>
+          </div>
+          <div class="card-middle">
+            <div class="card-pct"><span id="card-pct-0">25.0</span><span class="unit">%</span></div>
+            <div class="card-delta delta-flat" id="card-delta-0">±0.0%</div>
+          </div>
+          <div class="card-mini-track"><div class="card-mini-fill fill-a" id="mini-0" style="width: 25%;"></div></div>
+        </div>
+
+        <div class="team-card card-b" id="card-1">
+          <div class="card-top">
+            <div class="card-team-title">Bチーム <span class="leader-crown">1st</span></div>
+            <div class="card-runner-sub" id="card-runner-1"></div>
+          </div>
+          <div class="card-middle">
+            <div class="card-pct"><span id="card-pct-1">25.0</span><span class="unit">%</span></div>
+            <div class="card-delta delta-flat" id="card-delta-1">±0.0%</div>
+          </div>
+          <div class="card-mini-track"><div class="card-mini-fill fill-b" id="mini-1" style="width: 25%;"></div></div>
+        </div>
+
+        <div class="team-card card-c" id="card-2">
+          <div class="card-top">
+            <div class="card-team-title">Cチーム <span class="leader-crown">1st</span></div>
+            <div class="card-runner-sub" id="card-runner-2"></div>
+          </div>
+          <div class="card-middle">
+            <div class="card-pct"><span id="card-pct-2">25.0</span><span class="unit">%</span></div>
+            <div class="card-delta delta-flat" id="card-delta-2">±0.0%</div>
+          </div>
+          <div class="card-mini-track"><div class="card-mini-fill fill-c" id="mini-2" style="width: 25%;"></div></div>
+        </div>
+
+        <div class="team-card card-d" id="card-3">
+          <div class="card-top">
+            <div class="card-team-title">Dチーム <span class="leader-crown">1st</span></div>
+            <div class="card-runner-sub" id="card-runner-3"></div>
+          </div>
+          <div class="card-middle">
+            <div class="card-pct"><span id="card-pct-3">25.0</span><span class="unit">%</span></div>
+            <div class="card-delta delta-flat" id="card-delta-3">±0.0%</div>
+          </div>
+          <div class="card-mini-track"><div class="card-mini-fill fill-d" id="mini-3" style="width: 25%;"></div></div>
+        </div>
+
+        <!-- 既存画像表示用オーバーレイ -->
+        <div class="image-overlay" id="image-overlay">
+          <img id="display-image" src="" alt="表示画像">
+        </div>
+      </div>
     </div>
+
+    <!-- 変動理由ニュースティッカー -->
+    <div class="ticker-box">
+      <div class="ticker-tag" id="ticker-tag">INFO</div>
+      <div class="ticker-body" id="ticker-body">
+        <div class="ticker-reason" id="ticker-reason">戦況データを監視中...</div>
+        <div class="ticker-sub" id="ticker-sub">チェック更新で自動反映されます</div>
+      </div>
+    </div>
+
+    <!-- タイマー -->
     <div class="timer-center" id="timer-display">00:00:00</div>
   </div>
 
+  <!-- 4画面枠（既存維持） -->
   <div class="player-box" id="p1">
     <div class="info-bar">
       <span class="runner-name"><span class="team-badge badge-a">Aチーム</span><span id="name-0"></span></span>
@@ -147,16 +498,19 @@
     const stopwatchRep = nodecg.Replicant('stopwatch');
     const runnersRep = nodecg.Replicant('runners');
     const pointsRep = nodecg.Replicant('points');
-    const imageRep = nodecg.Replicant('currentImage'); // 追加
+    const imageRep = nodecg.Replicant('currentImage');
+    const advantageRep = nodecg.Replicant('advantageData');
 
     stopwatchRep.on('change', (newVal) => {
-      if(newVal) document.getElementById('timer-display').innerText = newVal.formatted;
+      if (newVal) document.getElementById('timer-display').innerText = newVal.formatted;
     });
 
     runnersRep.on('change', (newVal) => {
       if (!newVal) return;
       newVal.forEach((name, i) => {
         document.getElementById(`name-${i}`).innerText = name;
+        const subEl = document.getElementById(`card-runner-${i}`);
+        if (subEl) subEl.innerText = name;
       });
     });
 
@@ -167,14 +521,93 @@
       });
     });
 
-    // 新規追加：画像同期ロジック
     imageRep.on('change', (newVal) => {
+      const overlay = document.getElementById('image-overlay');
       const imgEl = document.getElementById('display-image');
       if (newVal) {
         imgEl.src = newVal;
-        imgEl.style.display = 'block'; // URLがあれば表示
+        overlay.style.display = 'flex';
       } else {
-        imgEl.style.display = 'none'; // 「画像を非表示」が選ばれたら消す
+        overlay.style.display = 'none';
+      }
+    });
+
+    let lastTickerTimestamp = 0;
+
+    advantageRep.on('change', (newVal) => {
+      if (!newVal || !newVal.percentages) return;
+
+      const pcts = newVal.percentages;
+      const deltas = newVal.deltas || [0, 0, 0, 0];
+      const maxPct = Math.max(...pcts);
+      const isTiedAll = pcts.every(p => p === pcts[0]);
+
+      pcts.forEach((pct, i) => {
+        const pctStr = pct.toFixed(1);
+
+        // 縦型スタックバーの伸縮と文字サイズ自動調整
+        const segEl = document.getElementById(`seg-${i}`);
+        segEl.style.height = `${pct}%`;
+        segEl.classList.remove('compact', 'tiny');
+        if (pct < 6) segEl.classList.add('tiny');
+        else if (pct < 12) segEl.classList.add('compact');
+        document.getElementById(`seg-pct-${i}`).innerHTML = `${pctStr}<span>%</span>`;
+
+        // チームカード数値＆ミニバー
+        document.getElementById(`card-pct-${i}`).innerText = pctStr;
+        document.getElementById(`mini-${i}`).style.width = `${pct}%`;
+
+        // 1位ハイライト（全員同率のときは非表示）
+        const cardEl = document.getElementById(`card-${i}`);
+        if (!isTiedAll && pct === maxPct) {
+          cardEl.classList.add('is-leader');
+        } else {
+          cardEl.classList.remove('is-leader');
+        }
+
+        // 直近の増減表示
+        const deltaEl = document.getElementById(`card-delta-${i}`);
+        const d = deltas[i];
+        deltaEl.classList.remove('delta-up', 'delta-down', 'delta-flat', 'pop-anim');
+        void deltaEl.offsetWidth; // アニメーション再発火用リフロー
+
+        if (d > 0) {
+          deltaEl.innerText = `▲ +${d.toFixed(1)}%`;
+          deltaEl.classList.add('delta-up', 'pop-anim');
+        } else if (d < 0) {
+          deltaEl.innerText = `▼ ${d.toFixed(1)}%`;
+          deltaEl.classList.add('delta-down', 'pop-anim');
+        } else {
+          deltaEl.innerText = '±0.0%';
+          deltaEl.classList.add('delta-flat');
+        }
+      });
+
+      // ニュースティッカー更新
+      if (newVal.ticker && newVal.ticker.timestamp !== lastTickerTimestamp) {
+        lastTickerTimestamp = newVal.ticker.timestamp;
+        const tagEl = document.getElementById('ticker-tag');
+        const bodyEl = document.getElementById('ticker-body');
+        const reasonEl = document.getElementById('ticker-reason');
+        const subEl = document.getElementById('ticker-sub');
+
+        tagEl.className = 'ticker-tag';
+        if (newVal.ticker.teamIndex >= 0) {
+          tagEl.classList.add(`t-${newVal.ticker.teamIndex}`);
+        }
+        tagEl.innerText = newVal.ticker.teamName;
+        reasonEl.innerText = newVal.ticker.reason;
+
+        if (newVal.ticker.deltaText) {
+          const verb = newVal.ticker.isPositive ? '優勢度UP' : 'ロス発生';
+          subEl.innerText = `${verb} (${newVal.ticker.deltaText})`;
+        } else {
+          subEl.innerText = '戦況更新';
+        }
+
+        bodyEl.classList.remove('ticker-animate');
+        void bodyEl.offsetWidth;
+        bodyEl.classList.add('ticker-animate');
       }
     });
   </script>
