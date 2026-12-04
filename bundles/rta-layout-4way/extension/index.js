@@ -38,9 +38,8 @@ module.exports = function (nodecg) {
     clearInterval(timerInterval);
     stopwatch.value = { state: 'stopped', startTime: 0, offset: 0, formatted: '00:00:00' };
   });
-};
 
-// extension/index.js 内に追記
+  // extension/index.js 内に追記
 const GAS_URL = 'https://script.google.com/macros/s/AKfycbxch0-Zu6IYcLvWnD6DYS5XzFRF-bVgdEa7d4FYI-b1i862QDHycgBCARHTldbHC9pl/exec';
 const POLL_INTERVAL_MS = 3000; // 3秒おきに取得
 const TEAM_LABELS = ['Aチーム', 'Bチーム', 'Cチーム', 'Dチーム'];
@@ -140,3 +139,6 @@ async function pollAdvantageSheet() {
 
 setInterval(pollAdvantageSheet, POLL_INTERVAL_MS);
 pollAdvantageSheet();
+
+};
+
