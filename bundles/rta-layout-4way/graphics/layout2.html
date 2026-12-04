@@ -75,7 +75,6 @@
       border-left: 2px solid rgba(255, 215, 100, 0.35);
     }
 
-    /* --- タイトルヘッダー --- */
     .panel-header {
       width: 100%; height: 42px;
       background: linear-gradient(90deg, rgba(212,175,55,0.15) 0%, rgba(255,215,100,0.3) 50%, rgba(212,175,55,0.15) 100%);
@@ -87,16 +86,16 @@
       box-shadow: 0 4px 12px rgba(0,0,0,0.5);
     }
 
-    /* --- メイン：左に縦型スタックバー、右にチームカード＆画像オーバーレイ --- */
+    /* --- メイン領域：左に縦型スタックバー、右に画像エリア（＋カットイン時のみ±分析） --- */
     .advantage-main {
       width: 100%; height: 745px;
-      display: flex; gap: 16px;
+      display: flex; gap: 14px;
       position: relative;
     }
 
-    /* === 豪華な縦型4色スタックバー === */
+    /* === 豪華な縦型4色スタックバー（常時表示） === */
     .stack-bar-frame {
-      width: 118px; height: 100%;
+      width: 112px; height: 100%;
       padding: 5px; box-sizing: border-box;
       border-radius: 14px;
       background: linear-gradient(145deg, #f7e199 0%, #b8860b 35%, #5c4004 65%, #e5c158 100%);
@@ -116,7 +115,6 @@
       box-shadow: inset 0 0 14px rgba(0,0,0,0.95);
     }
 
-    /* バー全体を走る立体ハイライト＆光沢アニメーション */
     .stack-bar-inner::before {
       content: '';
       position: absolute; top: 0; left: 0; width: 45%; height: 100%;
@@ -158,52 +156,84 @@
       z-index: 5; line-height: 1;
     }
     .seg-pct {
-      font-size: 24px; font-weight: 900; color: #fff;
+      font-size: 23px; font-weight: 900; color: #fff;
       font-family: 'Arial Black', 'Meiryo', sans-serif;
       text-shadow:
         2px 0 0 #000, -2px 0 0 #000, 0 2px 0 #000, 0 -2px 0 #000,
         0 0 10px rgba(0,0,0,0.9);
       z-index: 5; line-height: 1.1;
     }
-    .seg-pct span { font-size: 14px; margin-left: 1px; }
+    .seg-pct span { font-size: 13px; margin-left: 1px; }
 
-    /* 高さが狭いセグメントは文字を自動でコンパクト化・非表示 */
     .bar-seg.compact .seg-label { display: none; }
-    .bar-seg.compact .seg-pct { font-size: 17px; }
+    .bar-seg.compact .seg-pct { font-size: 16px; }
     .bar-seg.tiny .seg-label,
     .bar-seg.tiny .seg-pct { opacity: 0; }
 
-    /* === 右側：4チーム詳細カード === */
-    .cards-column {
+    /* === 右側ステージ：通常時は画像表示、カットイン時のみ±分析がスライドイン === */
+    .stage-column {
       flex: 1; height: 100%;
-      display: flex; flex-direction: column; justify-content: space-between;
       position: relative;
+      overflow: hidden;
+      border-radius: 12px;
+    }
+
+    /* 既存の画像表示エリア（常時表示） */
+    .image-container {
+      width: 100%; height: 100%;
+      display: flex; justify-content: center; align-items: center;
+      box-sizing: border-box;
+    }
+    #display-image {
+      max-width: 100%; max-height: 100%;
+      object-fit: contain;
+      display: none;
+      filter: drop-shadow(0px 0px 10px rgba(0,0,0,0.75));
+    }
+
+    /* カットイン連動：±分析オーバーレイ（通常は画面外に隠れており非表示） */
+    .analysis-cutin {
+      position: absolute; inset: 0;
+      background: rgba(10, 14, 28, 0.88);
+      backdrop-filter: blur(6px);
+      border-radius: 12px;
+      padding: 8px;
+      box-sizing: border-box;
+      display: flex; flex-direction: column; justify-content: space-between;
+      z-index: 20;
+
+      /* 非表示時の状態 */
+      opacity: 0;
+      transform: translateX(40px);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .analysis-cutin.active {
+      opacity: 1;
+      transform: translateX(0);
     }
 
     .team-card {
-      height: 174px;
+      height: 170px;
       border-radius: 12px;
-      background: linear-gradient(135deg, rgba(25, 32, 54, 0.92) 0%, rgba(12, 16, 30, 0.96) 100%);
+      background: linear-gradient(135deg, rgba(25, 32, 54, 0.94) 0%, rgba(12, 16, 30, 0.98) 100%);
       border: 2px solid rgba(255, 255, 255, 0.16);
       border-left-width: 9px;
-      padding: 12px 16px;
+      padding: 12px 14px;
       box-sizing: border-box;
       display: flex; flex-direction: column; justify-content: space-between;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
-      transition: transform 0.35s ease, border-color 0.4s ease, box-shadow 0.4s ease;
-      position: relative;
-      overflow: hidden;
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
     }
     .card-a { border-left-color: #e64545; }
     .card-b { border-left-color: #3498db; }
     .card-c { border-left-color: #3ec45d; }
     .card-d { border-left-color: #f3b229; }
 
-    /* 1位チームのゴールド強調 */
     .team-card.is-leader {
       border-color: #ffd700;
-      box-shadow: 0 0 20px rgba(255, 215, 0, 0.4), 0 6px 16px rgba(0,0,0,0.7);
-      background: linear-gradient(135deg, rgba(58, 48, 20, 0.85) 0%, rgba(18, 22, 38, 0.96) 100%);
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.4), 0 6px 16px rgba(0,0,0,0.7);
+      background: linear-gradient(135deg, rgba(58, 48, 20, 0.88) 0%, rgba(18, 22, 38, 0.96) 100%);
     }
 
     .card-top {
@@ -211,13 +241,13 @@
     }
     .card-team-title {
       display: flex; align-items: center; gap: 8px;
-      font-size: 20px; font-weight: 900; color: #fff;
+      font-size: 19px; font-weight: 900; color: #fff;
       text-shadow: 2px 2px 3px #000;
     }
     .leader-crown {
       display: none;
       background: linear-gradient(180deg, #fff1a8 0%, #d4af37 100%);
-      color: #2b1d00; font-size: 13px; font-weight: 900;
+      color: #2b1d00; font-size: 12px; font-weight: 900;
       padding: 2px 8px; border-radius: 99px;
       box-shadow: 0 0 8px rgba(255, 215, 0, 0.8);
       text-shadow: none;
@@ -226,31 +256,29 @@
 
     .card-runner-sub {
       font-size: 14px; color: #cbd5e1; font-weight: bold;
-      max-width: 170px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      max-width: 155px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
 
     .card-middle {
       display: flex; justify-content: space-between; align-items: baseline;
-      margin-top: 2px;
     }
     .card-pct {
-      font-size: 46px; font-weight: 900; line-height: 1;
+      font-size: 44px; font-weight: 900; line-height: 1;
       font-family: 'Arial Black', 'Meiryo', sans-serif;
       color: #ffffff;
       text-shadow:
         2px 2px 0 #000, -2px -2px 0 #000, 2px -2px 0 #000, -2px 2px 0 #000,
         0 0 12px rgba(255,255,255,0.25);
     }
-    .card-pct .unit { font-size: 24px; margin-left: 2px; color: #e2e8f0; }
+    .card-pct .unit { font-size: 22px; margin-left: 2px; color: #e2e8f0; }
 
-    /* 直近の増減バッジ */
     .card-delta {
-      font-size: 21px; font-weight: 900;
+      font-size: 20px; font-weight: 900;
       padding: 4px 10px; border-radius: 8px;
       background: rgba(0, 0, 0, 0.55);
       border: 1px solid rgba(255, 255, 255, 0.15);
       text-shadow: 1px 1px 2px #000;
-      min-width: 105px; text-align: center;
+      min-width: 100px; text-align: center;
     }
     .delta-up {
       color: #5dff8a;
@@ -262,9 +290,7 @@
       border-color: rgba(255, 107, 120, 0.55);
       box-shadow: 0 0 10px rgba(255, 107, 120, 0.25);
     }
-    .delta-flat {
-      color: #94a3b8;
-    }
+    .delta-flat { color: #94a3b8; }
 
     @keyframes deltaPop {
       0% { transform: scale(1); }
@@ -273,7 +299,6 @@
     }
     .pop-anim { animation: deltaPop 0.45s ease-out; }
 
-    /* カード下部のミニ進捗バー */
     .card-mini-track {
       width: 100%; height: 7px; border-radius: 99px;
       background: rgba(255,255,255,0.12); overflow: hidden;
@@ -287,31 +312,21 @@
     .fill-c { background: linear-gradient(90deg, #167330, #5ce67a); }
     .fill-d { background: linear-gradient(90deg, #b36b00, #ffe066); }
 
-    /* --- 既存画像表示（画像選択時はカード領域にオーバーレイ） --- */
-    .image-overlay {
-      position: absolute; inset: 0;
-      background: rgba(12, 16, 30, 0.92);
-      border-radius: 12px;
-      display: none; justify-content: center; align-items: center;
-      padding: 10px; box-sizing: border-box;
-      z-index: 20;
-    }
-    #display-image {
-      max-width: 100%; max-height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0px 0px 10px rgba(0,0,0,0.8));
-    }
-
     /* === 変動理由ニュースティッカー === */
     .ticker-box {
       width: 100%; height: 68px;
       border-radius: 10px;
       background: linear-gradient(90deg, rgba(0,0,0,0.88) 0%, rgba(22,30,54,0.92) 100%);
-      border: 2px solid rgba(255, 215, 100, 0.5);
+      border: 2px solid rgba(255, 215, 100, 0.45);
       box-shadow: 0 4px 14px rgba(0,0,0,0.65);
       padding: 0 14px; box-sizing: border-box;
       display: flex; align-items: center; gap: 12px;
       overflow: hidden;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+    .ticker-box.is-cutin {
+      border-color: #ffd700;
+      box-shadow: 0 0 18px rgba(255, 215, 0, 0.55);
     }
 
     .ticker-tag {
@@ -369,7 +384,7 @@
     <div class="panel-header">戦況・優勢度モニター</div>
 
     <div class="advantage-main">
-      <!-- 豪華な縦型4色スタックバー -->
+      <!-- 豪華な縦型4色スタックバー（常時表示） -->
       <div class="stack-bar-frame">
         <div class="stack-bar-inner">
           <div class="bar-seg seg-a" id="seg-0" style="height: 25%;">
@@ -391,65 +406,68 @@
         </div>
       </div>
 
-      <!-- 右側：各チーム数値・増減カード（画像表示時はオーバーレイ） -->
-      <div class="cards-column">
-        <div class="team-card card-a" id="card-0">
-          <div class="card-top">
-            <div class="card-team-title">Aチーム <span class="leader-crown">1st</span></div>
-            <div class="card-runner-sub" id="card-runner-0"></div>
-          </div>
-          <div class="card-middle">
-            <div class="card-pct"><span id="card-pct-0">25.0</span><span class="unit">%</span></div>
-            <div class="card-delta delta-flat" id="card-delta-0">±0.0%</div>
-          </div>
-          <div class="card-mini-track"><div class="card-mini-fill fill-a" id="mini-0" style="width: 25%;"></div></div>
-        </div>
-
-        <div class="team-card card-b" id="card-1">
-          <div class="card-top">
-            <div class="card-team-title">Bチーム <span class="leader-crown">1st</span></div>
-            <div class="card-runner-sub" id="card-runner-1"></div>
-          </div>
-          <div class="card-middle">
-            <div class="card-pct"><span id="card-pct-1">25.0</span><span class="unit">%</span></div>
-            <div class="card-delta delta-flat" id="card-delta-1">±0.0%</div>
-          </div>
-          <div class="card-mini-track"><div class="card-mini-fill fill-b" id="mini-1" style="width: 25%;"></div></div>
-        </div>
-
-        <div class="team-card card-c" id="card-2">
-          <div class="card-top">
-            <div class="card-team-title">Cチーム <span class="leader-crown">1st</span></div>
-            <div class="card-runner-sub" id="card-runner-2"></div>
-          </div>
-          <div class="card-middle">
-            <div class="card-pct"><span id="card-pct-2">25.0</span><span class="unit">%</span></div>
-            <div class="card-delta delta-flat" id="card-delta-2">±0.0%</div>
-          </div>
-          <div class="card-mini-track"><div class="card-mini-fill fill-c" id="mini-2" style="width: 25%;"></div></div>
-        </div>
-
-        <div class="team-card card-d" id="card-3">
-          <div class="card-top">
-            <div class="card-team-title">Dチーム <span class="leader-crown">1st</span></div>
-            <div class="card-runner-sub" id="card-runner-3"></div>
-          </div>
-          <div class="card-middle">
-            <div class="card-pct"><span id="card-pct-3">25.0</span><span class="unit">%</span></div>
-            <div class="card-delta delta-flat" id="card-delta-3">±0.0%</div>
-          </div>
-          <div class="card-mini-track"><div class="card-mini-fill fill-d" id="mini-3" style="width: 25%;"></div></div>
-        </div>
-
-        <!-- 既存画像表示用オーバーレイ -->
-        <div class="image-overlay" id="image-overlay">
+      <!-- 右側ステージ：普段は画像表示、カットイン時だけ±分析がスライドイン -->
+      <div class="stage-column">
+        <!-- 既存の画像表示エリア -->
+        <div class="image-container">
           <img id="display-image" src="" alt="表示画像">
+        </div>
+
+        <!-- カットイン連動の±分析パネル -->
+        <div class="analysis-cutin" id="analysis-cutin">
+          <div class="team-card card-a" id="card-0">
+            <div class="card-top">
+              <div class="card-team-title">Aチーム <span class="leader-crown">1st</span></div>
+              <div class="card-runner-sub" id="card-runner-0"></div>
+            </div>
+            <div class="card-middle">
+              <div class="card-pct"><span id="card-pct-0">25.0</span><span class="unit">%</span></div>
+              <div class="card-delta delta-flat" id="card-delta-0">±0.0%</div>
+            </div>
+            <div class="card-mini-track"><div class="card-mini-fill fill-a" id="mini-0" style="width: 25%;"></div></div>
+          </div>
+
+          <div class="team-card card-b" id="card-1">
+            <div class="card-top">
+              <div class="card-team-title">Bチーム <span class="leader-crown">1st</span></div>
+              <div class="card-runner-sub" id="card-runner-1"></div>
+            </div>
+            <div class="card-middle">
+              <div class="card-pct"><span id="card-pct-1">25.0</span><span class="unit">%</span></div>
+              <div class="card-delta delta-flat" id="card-delta-1">±0.0%</div>
+            </div>
+            <div class="card-mini-track"><div class="card-mini-fill fill-b" id="mini-1" style="width: 25%;"></div></div>
+          </div>
+
+          <div class="team-card card-c" id="card-2">
+            <div class="card-top">
+              <div class="card-team-title">Cチーム <span class="leader-crown">1st</span></div>
+              <div class="card-runner-sub" id="card-runner-2"></div>
+            </div>
+            <div class="card-middle">
+              <div class="card-pct"><span id="card-pct-2">25.0</span><span class="unit">%</span></div>
+              <div class="card-delta delta-flat" id="card-delta-2">±0.0%</div>
+            </div>
+            <div class="card-mini-track"><div class="card-mini-fill fill-c" id="mini-2" style="width: 25%;"></div></div>
+          </div>
+
+          <div class="team-card card-d" id="card-3">
+            <div class="card-top">
+              <div class="card-team-title">Dチーム <span class="leader-crown">1st</span></div>
+              <div class="card-runner-sub" id="card-runner-3"></div>
+            </div>
+            <div class="card-middle">
+              <div class="card-pct"><span id="card-pct-3">25.0</span><span class="unit">%</span></div>
+              <div class="card-delta delta-flat" id="card-delta-3">±0.0%</div>
+            </div>
+            <div class="card-mini-track"><div class="card-mini-fill fill-d" id="mini-3" style="width: 25%;"></div></div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 変動理由ニュースティッカー -->
-    <div class="ticker-box">
+    <div class="ticker-box" id="ticker-box">
       <div class="ticker-tag" id="ticker-tag">INFO</div>
       <div class="ticker-body" id="ticker-body">
         <div class="ticker-reason" id="ticker-reason">戦況データを監視中...</div>
@@ -495,6 +513,8 @@
   </div>
 
   <script>
+    const CUTIN_DURATION_MS = 8000; // ±分析カットインを表示する時間（ミリ秒）
+
     const stopwatchRep = nodecg.Replicant('stopwatch');
     const runnersRep = nodecg.Replicant('runners');
     const pointsRep = nodecg.Replicant('points');
@@ -521,18 +541,34 @@
       });
     });
 
+    // 既存の画像表示ロジック（常時表示）
     imageRep.on('change', (newVal) => {
-      const overlay = document.getElementById('image-overlay');
       const imgEl = document.getElementById('display-image');
       if (newVal) {
         imgEl.src = newVal;
-        overlay.style.display = 'flex';
+        imgEl.style.display = 'block';
       } else {
-        overlay.style.display = 'none';
+        imgEl.style.display = 'none';
       }
     });
 
     let lastTickerTimestamp = 0;
+    let isFirstLoad = true;
+    let cutinTimer = null;
+
+    function triggerAnalysisCutin() {
+      const cutinEl = document.getElementById('analysis-cutin');
+      const tickerBoxEl = document.getElementById('ticker-box');
+
+      cutinEl.classList.add('active');
+      tickerBoxEl.classList.add('is-cutin');
+
+      if (cutinTimer) clearTimeout(cutinTimer);
+      cutinTimer = setTimeout(() => {
+        cutinEl.classList.remove('active');
+        tickerBoxEl.classList.remove('is-cutin');
+      }, CUTIN_DURATION_MS);
+    }
 
     advantageRep.on('change', (newVal) => {
       if (!newVal || !newVal.percentages) return;
@@ -545,7 +581,7 @@
       pcts.forEach((pct, i) => {
         const pctStr = pct.toFixed(1);
 
-        // 縦型スタックバーの伸縮と文字サイズ自動調整
+        // 縦型スタックバーの更新（常時表示）
         const segEl = document.getElementById(`seg-${i}`);
         segEl.style.height = `${pct}%`;
         segEl.classList.remove('compact', 'tiny');
@@ -553,11 +589,10 @@
         else if (pct < 12) segEl.classList.add('compact');
         document.getElementById(`seg-pct-${i}`).innerHTML = `${pctStr}<span>%</span>`;
 
-        // チームカード数値＆ミニバー
+        // ±分析カードの更新
         document.getElementById(`card-pct-${i}`).innerText = pctStr;
         document.getElementById(`mini-${i}`).style.width = `${pct}%`;
 
-        // 1位ハイライト（全員同率のときは非表示）
         const cardEl = document.getElementById(`card-${i}`);
         if (!isTiedAll && pct === maxPct) {
           cardEl.classList.add('is-leader');
@@ -565,11 +600,10 @@
           cardEl.classList.remove('is-leader');
         }
 
-        // 直近の増減表示
         const deltaEl = document.getElementById(`card-delta-${i}`);
         const d = deltas[i];
         deltaEl.classList.remove('delta-up', 'delta-down', 'delta-flat', 'pop-anim');
-        void deltaEl.offsetWidth; // アニメーション再発火用リフロー
+        void deltaEl.offsetWidth;
 
         if (d > 0) {
           deltaEl.innerText = `▲ +${d.toFixed(1)}%`;
@@ -583,9 +617,10 @@
         }
       });
 
-      // ニュースティッカー更新
+      // ニュースティッカー＆±分析カットイン発火
       if (newVal.ticker && newVal.ticker.timestamp !== lastTickerTimestamp) {
         lastTickerTimestamp = newVal.ticker.timestamp;
+
         const tagEl = document.getElementById('ticker-tag');
         const bodyEl = document.getElementById('ticker-body');
         const reasonEl = document.getElementById('ticker-reason');
@@ -608,7 +643,14 @@
         bodyEl.classList.remove('ticker-animate');
         void bodyEl.offsetWidth;
         bodyEl.classList.add('ticker-animate');
+
+        // ブラウザソース読み込み直後の初回はカットインを出さず、更新時のみ発火
+        if (!isFirstLoad && newVal.ticker.timestamp > 0) {
+          triggerAnalysisCutin();
+        }
       }
+
+      isFirstLoad = false;
     });
   </script>
 </body>
