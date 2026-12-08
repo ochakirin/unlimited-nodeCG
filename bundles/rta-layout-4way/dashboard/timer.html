@@ -1,17 +1,66 @@
 <!DOCTYPE html>
 <html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; padding: 10px; margin: 0; text-align: center; }
+    #time-display {
+      font-size: 32px; font-family: monospace; margin: 6px 0 12px;
+    }
+    .btn-group { margin-bottom: 14px; }
+    button {
+      padding: 6px 12px; margin: 0 3px; font-size: 13px; cursor: pointer;
+    }
+    .set-box {
+      border-top: 1px solid #ccc; padding-top: 12px; margin-top: 10px;
+    }
+    .set-label {
+      font-size: 12px; font-weight: bold; margin-bottom: 6px; display: block;
+    }
+    .time-inputs {
+      display: flex; justify-content: center; align-items: center; gap: 4px;
+      margin-bottom: 8px;
+    }
+    .time-inputs input {
+      width: 48px; padding: 4px; text-align: center; font-size: 14px;
+    }
+  </style>
+</head>
 <body>
-  <div style="text-align: center;">
-    <h2 id="time-display">00:00:00</h2>
+  <h2 id="time-display">00:00:00</h2>
+
+  <div class="btn-group">
     <button onclick="nodecg.sendMessage('startTimer')">Start</button>
     <button onclick="nodecg.sendMessage('stopTimer')">Stop</button>
     <button onclick="nodecg.sendMessage('resetTimer')">Reset</button>
   </div>
+
+  <div class="set-box">
+    <span class="set-label">初期値・時間セット（時 : 分 : 秒）</span>
+    <div class="time-inputs">
+      <input type="number" id="input-h" min="0" max="99" value="0"> :
+      <input type="number" id="input-m" min="0" max="59" value="0"> :
+      <input type="number" id="input-s" min="0" max="59" value="0">
+    </div>
+    <button onclick="setInitialTime()">この時間をセット</button>
+  </div>
+
   <script>
     const stopwatch = nodecg.Replicant('stopwatch');
     stopwatch.on('change', (newVal) => {
-      document.getElementById('time-display').innerText = newVal.formatted;
+      if (newVal && newVal.formatted) {
+        document.getElementById('time-display').innerText = newVal.formatted;
+      }
     });
+
+    function setInitialTime() {
+      const h = Math.max(0, parseInt(document.getElementById('input-h').value, 10) || 0);
+      const m = Math.max(0, Math.min(59, parseInt(document.getElementById('input-m').value, 10) || 0));
+      const s = Math.max(0, Math.min(59, parseInt(document.getElementById('input-s').value, 10) || 0));
+      const totalMs = ((h * 3600) + (m * 60) + s) * 1000;
+
+      nodecg.sendMessage('setTimer', totalMs);
+    }
   </script>
 </body>
 </html>
