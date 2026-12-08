@@ -8,16 +8,19 @@ module.exports = function (nodecg) {
 
   let timerInterval;
 
+  function formatTime(ms) {
+    const safeMs = Math.max(0, ms);
+    const h = Math.floor(safeMs / 3600000).toString().padStart(2, '0');
+    const m = Math.floor((safeMs % 3600000) / 60000).toString().padStart(2, '0');
+    const s = Math.floor((safeMs % 60000) / 1000).toString().padStart(2, '0');
+    return `${h}:${m}:${s}`;
+  }
+
   function updateTime() {
     if (stopwatch.value.state !== 'running') return;
     const now = Date.now();
     const elapsed = now - stopwatch.value.startTime + stopwatch.value.offset;
-
-    // HH:MM:SSにフォーマット
-    const h = Math.floor(elapsed / 3600000).toString().padStart(2, '0');
-    const m = Math.floor((elapsed % 3600000) / 60000).toString().padStart(2, '0');
-    const s = Math.floor((elapsed % 60000) / 1000).toString().padStart(2, '0');
-    stopwatch.value.formatted = `${h}:${m}:${s}`;
+    stopwatch.value.formatted = formatTime(elapsed);
   }
 
   nodecg.listenFor('startTimer', () => {
@@ -37,6 +40,16 @@ module.exports = function (nodecg) {
   nodecg.listenFor('resetTimer', () => {
     clearInterval(timerInterval);
     stopwatch.value = { state: 'stopped', startTime: 0, offset: 0, formatted: '00:00:00' };
+  });
+
+  // 初期値・任意時間のセット
+  nodecg.listenFor('setTimer', (totalMs) => {
+    const ms = Math.max(0, Number(totalMs) || 0);
+    stopwatch.value.offset = ms;
+    if (stopwatch.value.state === 'running') {
+      stopwatch.value.startTime = Date.now();
+    }
+    stopwatch.value.formatted = formatTime(ms);
   });
 
   // =======================================================
