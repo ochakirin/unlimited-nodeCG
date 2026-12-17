@@ -1,10 +1,43 @@
 <!DOCTYPE html>
 <html>
+<head>
+  <meta charset="utf-8">
+  <style>
+    body { font-family: sans-serif; padding: 8px; margin: 0; font-size: 13px; }
+    .team-row {
+      display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 10px; padding: 6px 8px;
+      border: 1px solid #ddd; border-radius: 6px; background: #fafafa;
+    }
+    .team-label { width: 58px; font-weight: bold; }
+    select { padding: 4px; font-size: 13px; min-width: 140px; }
+    .buff-label {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 8px; border-radius: 4px; cursor: pointer;
+      font-weight: bold; font-size: 12px; user-select: none;
+      border: 1px solid #ccc; background: #fff;
+    }
+    .buff-label.ace-on {
+      background: #fff3cd; border-color: #f0ad4e; color: #8a5300;
+    }
+    .buff-label.gekokujo-on {
+      background: #f8d7da; border-color: #d9534f; color: #842029;
+    }
+  </style>
+</head>
 <body>
   <div id="runner-controls"></div>
   <script>
     const runnersRep = nodecg.Replicant('runners');
-    
+    const buffsRep = nodecg.Replicant('runnerBuffs', {
+      defaultValue: [
+        { ace: false, gekokujo: false },
+        { ace: false, gekokujo: false },
+        { ace: false, gekokujo: false },
+        { ace: false, gekokujo: false }
+      ]
+    });
+
     // 各チームの走者リストを定義
     const teamLists = [
       ['Player','もこ', 'けーじ', 'desa', '℃.', 'るこっく', 'HAKUA(白鴉)', 'レシリア'], // Aチーム (0)
@@ -14,27 +47,48 @@
     ];
     const teamNames = ['Aチーム', 'Bチーム', 'Cチーム', 'Dチーム'];
 
-    runnersRep.on('change', (newVal) => {
-      if (!newVal) return;
+    function render() {
+      const runners = runnersRep.value;
+      const buffs = buffsRep.value;
+      if (!runners || !buffs) return;
+
       let html = '';
-      newVal.forEach((name, index) => {
+      runners.forEach((name, index) => {
         const currentTeamList = teamLists[index];
+        const b = buffs[index] || { ace: false, gekokujo: false };
         html += `
-          <div style="margin-bottom: 12px;">
-            <label style="display: inline-block; width: 60px; font-weight: bold;">${teamNames[index]}</label>
-            <select onchange="updateRunner(${index}, this.value)" style="padding: 4px;">
-              <!-- リストにない初期値対策として空欄を用意 -->
+          <div class="team-row">
+            <label class="team-label">${teamNames[index]}</label>
+            <select onchange="updateRunner(${index}, this.value)">
               <option value="" disabled ${!currentTeamList.includes(name) ? 'selected' : ''}>-- 選択してください --</option>
               ${currentTeamList.map(r => `<option value="${r}" ${r === name ? 'selected' : ''}>${r}</option>`).join('')}
             </select>
+            <label class="buff-label ${b.ace ? 'ace-on' : ''}">
+              <input type="checkbox" ${b.ace ? 'checked' : ''} onchange="toggleBuff(${index}, 'ace', this.checked)">
+              エース
+            </label>
+            <label class="buff-label ${b.gekokujo ? 'gekokujo-on' : ''}">
+              <input type="checkbox" ${b.gekokujo ? 'checked' : ''} onchange="toggleBuff(${index}, 'gekokujo', this.checked)">
+              下剋上
+            </label>
           </div>
         `;
       });
       document.getElementById('runner-controls').innerHTML = html;
-    });
+    }
+
+    runnersRep.on('change', render);
+    buffsRep.on('change', render);
 
     function updateRunner(index, name) {
       runnersRep.value[index] = name;
+    }
+
+    function toggleBuff(index, key, checked) {
+      if (!buffsRep.value[index]) {
+        buffsRep.value[index] = { ace: false, gekokujo: false };
+      }
+      buffsRep.value[index][key] = checked;
     }
   </script>
 </body>
