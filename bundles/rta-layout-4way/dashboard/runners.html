@@ -3,19 +3,23 @@
 <head>
   <meta charset="utf-8">
   <style>
-    body { font-family: sans-serif; padding: 8px; margin: 0; font-size: 13px; }
+    body {
+      font-family: sans-serif; padding: 8px; margin: 0; font-size: 13px;
+      color: #000;
+    }
     .team-row {
       display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
       margin-bottom: 10px; padding: 6px 8px;
-      border: 1px solid #ddd; border-radius: 6px; background: #fafafa;
+      border: 1px solid #ddd; border-radius: 6px;
+      background: #fafafa; color: #000;
     }
-    .team-label { width: 58px; font-weight: bold; }
-    select { padding: 4px; font-size: 13px; min-width: 140px; }
+    .team-label { width: 58px; font-weight: bold; color: #000; }
+    select { padding: 4px; font-size: 13px; min-width: 140px; color: #000; background: #fff; }
     .buff-label {
       display: inline-flex; align-items: center; gap: 4px;
       padding: 3px 8px; border-radius: 4px; cursor: pointer;
       font-weight: bold; font-size: 12px; user-select: none;
-      border: 1px solid #ccc; background: #fff;
+      border: 1px solid #ccc; background: #fff; color: #000;
     }
     .buff-label.ace-on {
       background: #fff3cd; border-color: #f0ad4e; color: #8a5300;
